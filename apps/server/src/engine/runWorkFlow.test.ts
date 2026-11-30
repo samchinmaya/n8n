@@ -1,7 +1,6 @@
 import { runWorkFlow } from "./runWorkFlow";
 import { describe, expect, test } from "bun:test";
 import type { WorkflowNode, WorkflowEdge } from "@n8n/types";
-import { validateWorkflow } from "./validateWorkflow";
 
 const node = (id: string, type: string, params: Record<string, unknown> = {}): WorkflowNode => ({
   id,type,name:`node${id}`,position:{x:0,y:0},params,
@@ -29,11 +28,11 @@ describe("runWorkFlow", () => {
     expect(Object.keys(outputs)).toEqual(["1"]);
   });
   test("throw when there is no trigger", async () => {
-    expect(runWorkFlow([node("1","set")],[])).rejects.toThrow("No Trigger Node found")
+    await expect(runWorkFlow([node("1","set")],[])).rejects.toThrow("No Trigger Node found")
   })
   test("throws on a loop instead of runnign forever", async () => {
     const nodes = [node("1", "manualTrigger"), node("2", "set", { field: "a", value: 1 })]
-    const edges = [edge("e1", "2", "1"), edge("e2", "2", "1")];
-    expect(runWorkFlow(nodes,edges)).rejects.toThrow('Workflow has a loop:node"node1')
+    const edges = [edge("e1", "1", "2"), edge("e2", "2", "1")];
+    await expect(runWorkFlow(nodes,edges)).rejects.toThrow('Workflow has a loop:node"node1"')
   })
 });
