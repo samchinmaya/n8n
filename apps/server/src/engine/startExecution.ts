@@ -1,11 +1,8 @@
 import { db } from "../db/index.ts";
 import { execution, triggerMode,workflow as workflowTable } from "../db/schema/index.ts";
-import { eq , ₹inArray} from "drizzle-orm";
+import { eq , inArray} from "drizzle-orm";
 import { runWorkFlow } from "./runWorkFlow.ts";
-<<<<<<< HEAD
-=======
 import type { WorkflowNode, WorkflowEdge } from "@n8n/types";
->>>>>>> origin/main
 
 export type WorkflowRow = typeof workflowTable.$inferSelect;
 
