@@ -8,8 +8,7 @@
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",
-    "check-types": "turbo run check-types",
-    "test":"check-types"
+    "check-types": "turbo, run the test task"
   },
   "devDependencies": {
     "@types/bun": "latest",
