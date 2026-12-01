@@ -8,7 +8,7 @@ You connect **nodes** (boxes) with **edges** (arrows) on a canvas. A **trigger**
 ⏰ Every 9:00 AM  ──►  🌐 Get weather  ──►  📨 Send to Telegram
 ```
 
-> 🚧 **Work in progress.** I'm building this as a learning project. The backend API is almost done, and the frontend is next. See the [roadmap](#-roadmap) for details.
+> 🚧 **Work in progress.** I'm building this as a learning project. The backend API is done ([v0.1.0](https://github.com/samchinmaya/n8n/releases/tag/v0.1.0)), and the frontend is next. See the [roadmap](#-roadmap) for details.
 >
 > Not affiliated with n8n GmbH.
 
@@ -333,19 +333,28 @@ Active schedules are reloaded when the server starts.
   - [x] better-auth tables, email/password sign-up and login, sessions, Elysia auth plugin
   - [x] workflow and execution routes protected per user
   - [ ] encrypted credentials (moved to v2)
-- [ ] **Backend hardening**
+- [x] **Backend hardening** (released as [v0.1.0](https://github.com/samchinmaya/n8n/releases/tag/v0.1.0))
   - [x] global error handler: one JSON error shape, internal errors hidden
   - [x] better-auth only handles `/api/auth/*`, so unknown routes return a JSON 404
   - [x] validate workflows on create (node types, one trigger, cron, edges)
   - [x] loop guard: a workflow whose edges form a circle ends as `failed` instead of running forever
-  - [ ] **next:** derive the `TriggerMode` type in `startExecution.ts` from the `trigger_mode` pgEnum instead of repeating the three values by hand
-  - [ ] validate workflows on edit (PATCH)
-  - [ ] pass the webhook body through the trigger node to the next node
-  - [ ] mark runs left `running` after a server restart as `failed`
-  - [ ] type cleanup (`WorkflowRow` from the table type, remove `as any`) and removal of unused files
+  - [x] derive the `TriggerMode` type in `startExecution.ts` from the `trigger_mode` pgEnum
+  - [x] validate workflows on edit (PATCH), merged with the saved nodes and edges
+  - [x] pass the webhook body through the trigger node to the next node
+  - [x] mark runs left `running` after a server restart as `failed`
+  - [x] type cleanup (`WorkflowRow` from the table type, remove `as any`)
+  - [x] Turborepo monorepo (`apps/server`, `packages/types`) and unit tests for the engine and validator
 - [ ] **Day 6: Frontend part 1.** React Flow editor, workflow list, save and load
 - [ ] **Day 7: Frontend part 2.** Node settings, run button, executions page, If node
 - [ ] **Day 8: Deploy.** Docker, AWS EC2, Caddy (HTTPS), GitHub Actions CI/CD
+
+
+### Known limitations
+
+- Workflows are a straight chain: no branching or If node yet
+- No stored credentials: API keys go in node params
+- No frontend yet: use the API (Swagger docs at `/openapi`)
+- Not hardened for public deployment (no SSRF guard on the HTTP node, no webhook rate limit)
 
 ---
 
