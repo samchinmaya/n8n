@@ -8,8 +8,11 @@
       "outputs": ["dist/**"]
     },
     "check-types": {
-      "dependsOn": ["^check-types"],
-      "test":"check-types"
+      "dependsOn": ["^check-types"]
+    },
+    "test":{
+      "dependsOn":["^check-types"],
+      "outputs":[]
     },
     "dev": {
       "cache": false,
