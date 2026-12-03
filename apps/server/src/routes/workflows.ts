@@ -9,7 +9,6 @@ import { startExecution } from "../engine/startExecution.ts";
 import { scheduleWorkflow, unscheduleWorkflow } from "../engine/cronManager.ts";
 import { authPlugin } from "../auth/plugin.ts";
 import { validateWorkflow } from "../engine/validateWorkflow.ts";
-import { errorToResponse } from "elysia/adapter/web-standard/handler";
 
 const CreateWorkFlowBody = type({
   name: "string>0",
