@@ -1,6 +1,6 @@
-import type { WorkflowNode, WorkflowEdge } from "@n8n/types";
+import type { WorkflowNode } from "@n8n/types";
 import { nodeRegistry } from "../nodes/index.ts";
-export async function runWorkFlow(nodes: WorkflowNode[], edges: WorkflowEdge[], triggerInput?: unknown) {
+export async function runWorkFlow(nodes: WorkflowNode[],  triggerInput?: unknown) {
   const outputs: Record<string, unknown> = {}; // will hold the output of each node
   let input: unknown = triggerInput; // what we pass to the next node
   let current = nodes.find((n) => nodeRegistry[n.type]?.isTrigger); // find the trigger mode and hold that node
@@ -22,8 +22,6 @@ export async function runWorkFlow(nodes: WorkflowNode[], edges: WorkflowEdge[], 
     }
     outputs[current.id] = output;
     input = output;
-    const edge = edges.find((e) => e.source === current!.id)
-    current = edge ? nodes.find((n) => n.id === edge.target) : undefined
   }
   return outputs
 }
