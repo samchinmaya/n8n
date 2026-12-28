@@ -22,6 +22,8 @@ export async function runWorkFlow(nodes: WorkflowNode[],  triggerInput?: unknown
     }
     outputs[current.id] = output;
     input = output;
+    const nextId: string | undefined = current.next.default;
+    current = nodes.find((node)=>node.id===nextId)
   }
   return outputs
 }
