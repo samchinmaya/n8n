@@ -4,7 +4,6 @@ import { eq } from "drizzle-orm";
 import { db } from "../db/index.ts";
 import { workflow } from "../db/schema/index.ts";
 import { startExecution, type WorkflowRow } from "./startExecution.ts";
-
 const jobs = new Map<string, Cron>() //where running jobs are kept workflow id -> its cron job.
 function getCronExpression(wf:WorkflowRow): string | undefined{
   const node = wf.nodes.find((n) => n.type === "scheduleTrigger");
