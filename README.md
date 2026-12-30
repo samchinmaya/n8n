@@ -8,7 +8,7 @@ You connect **nodes** (boxes) with **edges** (arrows) on a canvas. A **trigger**
 ⏰ Every 9:00 AM  ──►  🌐 Get weather  ──►  📨 Send to Telegram
 ```
 
-> 🚧 **Work in progress.** I'm building this as a learning project. The backend API is done ([v0.1.0](https://github.com/samchinmaya/n8n/releases/tag/v0.1.0)), and the frontend is next. See the [roadmap](#-roadmap) for details.
+> 🚧 **V2 migration in progress.** The [v0.1.0 release](https://github.com/samchinmaya/n8n/releases/tag/v0.1.0) contains the edge-based backend. On `main`, the runner and tests are moving to [node links](#v2-runner-tests). The API and database still use the earlier edge format.
 >
 > Not affiliated with n8n GmbH.
 
@@ -129,7 +129,7 @@ erDiagram
 
 Deleting a user cascades to their workflows, credentials, sessions and accounts, and deleting a workflow cascades to its executions.
 
-### What a workflow looks like in JSON
+### V1 workflow JSON
 
 ```json
 {
@@ -146,7 +146,35 @@ Deleting a user cascades to their workflows, credentials, sessions and accounts,
 }
 ```
 
-The shapes of `nodes` and `edges` are defined once with ArkType in [`packages/types/src/workflow.ts`](packages/types/src/workflow.ts) (imported as `@n8n/types`). That one definition provides both runtime validation and the TypeScript types.
+V1 stores connections in `edges`. The [shared V2 schema](packages/types/src/workflow.ts) now requires a `next` map on each node. [`linkNodes.ts`](apps/server/src/engine/linkNodes.ts) derives each target's `prev` list from those maps.
+
+### V2 runner tests
+
+Run the [runner tests](apps/server/src/engine/runWorkFlow.test.ts) from the repository root after installing dependencies.
+
+```bash
+bun test apps/server/src/engine/runWorkFlow.test.ts
+```
+
+The test helper takes `node(id, type, next, params)`. The third argument describes connections. The optional fourth argument configures the node. This example uses the helper inside a test to check that the trigger passes an order ID to Set.
+
+```ts
+const nodes = [
+  node("1", "manualTrigger", { default: "2" }),
+  node("2", "set", {}, { field: "status", value: "done" }),
+];
+
+const outputs = await runWorkFlow(nodes, { orderId: 42 });
+expect(outputs["2"]).toMatchObject({ orderId: 42, status: "done" });
+```
+
+| Case | Node 1 `next` | Node 2 `next` | Expected behavior |
+|---|---|---|---|
+| Trigger → Set | `{ default: "2" }` | `{}` | Both nodes run once. |
+| Stop at the trigger | `{}` | `{}` | Only node 1 runs, even with node 2 in the array. |
+| Cycle | `{ default: "2" }` | `{ default: "1" }` | The runner detects the return to node 1 and throws. |
+
+**Migration status.** The [traversal fix on `linked-nodes`](https://github.com/samchinmaya/n8n/commit/793131c25f851399a5dce0cb061b174bfb80e83b) advances the runner using `next.default`. On `main` at `fa2c89f`, the loop revisits the trigger immediately. This can make the cycle test pass even when the fixture has no return link.
 
 ---
 
@@ -183,7 +211,9 @@ n8n/
 │       │   │   ├── set.ts             # adds or replaces one field in the data
 │       │   │   └── index.ts           # node registry: type name → node code
 │       │   ├── engine/
-│       │   │   ├── runWorkFlow.ts     # runs a workflow: trigger → follow edges → pass data along
+│       │   │   ├── linkNodes.ts       # derives incoming links from each node's next map
+│       │   │   ├── runWorkFlow.ts     # executes nodes and records outputs by ID
+│       │   │   ├── runWorkFlow.test.ts # runner fixtures, input forwarding, and loop checks
 │       │   │   ├── startExecution.ts  # creates an execution row, runs the workflow, saves completed/failed
 │       │   │   ├── cronManager.ts     # starts/stops cron jobs for active workflows
 │       │   │   └── validateWorkflow.ts # checks a workflow before saving: known node types, one trigger, valid cron, valid edges
@@ -201,7 +231,7 @@ n8n/
 │       ├── drizzle/                  # generated SQL migrations
 │       └── drizzle.config.ts
 └── packages/
-    └── types/                # @n8n/types: ArkType WorkflowNode, WorkflowEdge (shared)
+    └── types/                # @n8n/types: shared ArkType WorkflowNode schema
         └── src/workflow.ts
 ```
 
